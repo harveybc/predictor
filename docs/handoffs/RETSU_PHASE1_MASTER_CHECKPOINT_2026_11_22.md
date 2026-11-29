@@ -217,7 +217,7 @@ Satoshi owns the trading strategy. It already covers ideal predictions, a noise 
 
 ## Next options, 2026-11-25
 
-Option 1 and option 2 are finished. The option 3 ranking is finished. USDCHF, USDJPY and NZDUSD are admitted. Their feature selection has not started. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
+Option 1 and option 2 are finished. The option 3 ranking is finished. USDCHF, USDJPY and NZDUSD are admitted. Their feature selection and the horizon-6 training are locked in `tools/retsu_phase1/OPTION3_SELECT_PLAN.md`. That run has not started. EURUSD is not retrained. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
 
 | Horizon | Train rows | H2 2023 rows | 2024 rows | Admitted alone |
 |---:|---:|---:|---:|:---|
@@ -271,6 +271,6 @@ On the same 1506 rows, the phase-2 6 h champion was 0.00172839. This refit is lo
 | EURJPY | 28050 | 0.265141 | 0.918525 | 0.077423 | below the bar |
 | USDCAD | 24263 | 0.260559 | 0.908191 | 0.086553 | below the bar |
 
-USDCAD has fewer session rows than the other nine. The three admitted names are the ones that get their own feature selection. That selection has not started.
+USDCAD has fewer session rows than the other nine. The three admitted names are the ones that get their own feature selection. That selection is locked in `tools/retsu_phase1/OPTION3_SELECT_PLAN.md` and has not started. EURUSD stays the reference and is not re-selected.
 
 4. Predict the trend, add it to the predicted seasonal, and compare that sum with the naive of the denoised price, trend plus seasonal. Later. The origin trend plus the forecast seasonal already lost to CLOSE persistence on every 2024 horizon. The 1 h and 2 h seasonal edges are about 0.15 and 0.39 pips, with 1 pip equal to 0.0001, so those two sit near the spread. The existing strategy consumes the seasonal channel.
