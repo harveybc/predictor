@@ -87,7 +87,7 @@ def embed_train(model, params, windows: torch.Tensor) -> torch.Tensor:
         return encoder({"features": windows})
 
 
-def train_cell(model, head, trainable, windows, y_all, fit_idx, es_idx, plan, out: Path, job: str, horizons, encoder_lr: float, val_split_name: str = "H2 2023 monitor") -> dict:
+def train_cell(model, head, trainable, windows, y_all, fit_idx, es_idx, plan, out: Path, job: str, horizons, encoder_lr: float, val_split_name: str = "H2 2023 monitor", target_name: str = "seasonal increment") -> dict:
     batch = int(plan["batch"])
     head_lr = float(plan["head_lr"])
     wd = float(plan["weight_decay"])
@@ -195,7 +195,7 @@ def train_cell(model, head, trainable, windows, y_all, fit_idx, es_idx, plan, ou
             "train_mae": train_price,
             "train_mae_definition": "pooled z-space L1 times mean train-target std; not per horizon",
             "val_mae": val_price,
-            "val_mae_definition": "mean across horizons of MAE of the seasonal increment on " + val_split_name,
+            "val_mae_definition": "mean across horizons of MAE of the " + target_name + " on " + val_split_name,
             "val_mae_per_horizon": {str(h): val_per[i] for i, h in enumerate(horizons)},
             "lr": current_head_lr,
             "encoder_lr": current_enc_lr,
