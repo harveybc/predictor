@@ -217,7 +217,7 @@ Satoshi owns the trading strategy. It already covers ideal predictions, a noise 
 
 ## Next options, 2026-11-25
 
-Option 1 and option 2 are finished. The option 3 ranking is finished. USDCHF, USDJPY and NZDUSD are admitted. Their feature selection and the horizon-6 training are locked in `tools/retsu_phase1/OPTION3_SELECT_PLAN.md`. That run has not started. EURUSD is not retrained. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
+Option 1 and option 2 are finished. The option 3 ranking is finished, and the horizon-6 selection of USDCHF, USDJPY and NZDUSD is finished. The lock is `tools/retsu_phase1/OPTION3_SELECT_PLAN.md`. EURUSD stays the measured reference. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
 
 | Horizon | Train rows | H2 2023 rows | 2024 rows | Admitted alone |
 |---:|---:|---:|---:|:---|
@@ -271,6 +271,26 @@ On the same 1506 rows, the phase-2 6 h champion was 0.00172839. This refit is lo
 | EURJPY | 28050 | 0.265141 | 0.918525 | 0.077423 | below the bar |
 | USDCAD | 24263 | 0.260559 | 0.908191 | 0.086553 | below the bar |
 
-USDCAD has fewer session rows than the other nine. The three admitted names are the ones that get their own feature selection. That selection is locked in `tools/retsu_phase1/OPTION3_SELECT_PLAN.md` and has not started. EURUSD stays the reference and is not re-selected.
+USDCAD has fewer session rows than the other nine. The three admitted names then had their own feature selection. That run is finished. It was locked in `tools/retsu_phase1/OPTION3_SELECT_PLAN.md` before the first training step. EURUSD stays the measured reference. The columns are the seven shared families, 114 in all: technical, statistical, wavelet, emd, fracdiff, hilbert and multitaper. Learned and sota columns stayed out. The target is the 6 h seasonal increment of each pair's own close. The preparatory encoder stayed at seed 7 and the head was linear. `two_pass_greedy` zeroed whole families on that frozen model. The score was naive MAE minus model MAE on `[2023-01-01, 2023-07-01)`, 301 rows. The bound was 15 evaluations. USDCHF used 11, USDJPY 10 and NZDUSD 9. Each finished `TWO_PASSES_COMPLETE`.
+
+USDCHF kept technical, statistical and fracdiff, 79 columns. USDJPY kept those three plus multitaper, 88 columns. NZDUSD kept technical, wavelet, emd, fracdiff and multitaper, 87 columns. Hilbert left all three. The refit unfroze the full actor encoder at learning rate 3e-6. The head stayed at 3e-4. Early stopping used H2 2023. The log has three `HOLDOUT_2024` lines and one `OPTION3_SELECT_DONE`. 2024 was predicted once per pair after the three refits existed. The logged final learning rates are the reduced ones. USDJPY stays in price units. One pip is 0.0001 for USDCHF and NZDUSD, and 0.01 for USDJPY.
+
+The inner row is the frozen selection score. The other rows are the refit. The H2 2023 naive is the zero increment on those same 946 rows, taken from the labels.
+
+| Asset | Split | Horizon | Rows | Model MAE | Naive MAE | Model minus naive |
+|---|---|---:|---:|---:|---:|---:|
+| USDCHF | Inner train [2023-01-01, 2023-07-01) | 6 | 301 | 0.00153049 | 0.00161566 | −0.00008517 |
+| USDCHF | Validation H2 2023 | 6 | 946 | 0.00097756 | 0.00113555 | −0.00015799 |
+| USDCHF | Test 2024 | 6 | 2167 | 0.00102016 | 0.00110822 | −0.00008806 |
+| USDJPY | Inner train [2023-01-01, 2023-07-01) | 6 | 301 | 0.31761750 | 0.31978595 | −0.00216846 |
+| USDJPY | Validation H2 2023 | 6 | 946 | 0.20526601 | 0.22485038 | −0.01958437 |
+| USDJPY | Test 2024 | 6 | 2145 | 0.25482445 | 0.27700400 | −0.02217955 |
+| NZDUSD | Inner train [2023-01-01, 2023-07-01) | 6 | 301 | 0.00159788 | 0.00169853 | −0.00010065 |
+| NZDUSD | Validation H2 2023 | 6 | 946 | 0.00105060 | 0.00117674 | −0.00012614 |
+| NZDUSD | Test 2024 | 6 | 2158 | 0.00089793 | 0.00098759 | −0.00008965 |
+
+The USDCHF refit champion is epoch 1654, stopped at epoch 1734, early-stopping wait 80/80, four learning-rate reductions, both rates at 4.8e-7. Train MAE 0.00102971 on 14684 rows. It unfroze 7234 parameters. The USDJPY champion is epoch 107, stopped at epoch 187, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.14759650 on 14666 rows and 8242 unfrozen parameters. The NZDUSD champion is epoch 113, stopped at epoch 193, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.00110052 on 14674 rows and 9170 unfrozen parameters. Train MAE is the pooled z-space L1 times the mean target standard deviation. Validation and test MAE are the seasonal increment in price units. The naive is a zero increment. All three beat that naive on the selection cut, on H2 2023, and on the single 2024 predict. On 2024 the edges are about 0.88 pips for USDCHF, 2.22 pips for USDJPY, and 0.90 pips for NZDUSD.
+
+The preparatory heads were fit before 2022-07-01 and stopped at epochs 240, 179 and 227. Their champions are epochs 160, 14 and 147. Those weights served the mask. The refit is the model in the table above.
 
 4. Predict the trend, add it to the predicted seasonal, and compare that sum with the naive of the denoised price, trend plus seasonal. Later. The origin trend plus the forecast seasonal already lost to CLOSE persistence on every 2024 horizon. The 1 h and 2 h seasonal edges are about 0.15 and 0.39 pips, with 1 pip equal to 0.0001, so those two sit near the spread. The existing strategy consumes the seasonal channel.
