@@ -217,7 +217,7 @@ Satoshi owns the trading strategy. It already covers ideal predictions, a noise 
 
 ## Next options, 2026-11-25
 
-Option 1 and option 2 are finished. Option 3 is locked in `tools/retsu_phase1/OPTION3_PLAN.md`. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
+Option 1 and option 2 are finished. The option 3 ranking is finished. USDCHF, USDJPY and NZDUSD are admitted. Their feature selection has not started. Option 4 stays unstarted. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
 
 | Horizon | Train rows | H2 2023 rows | 2024 rows | Admitted alone |
 |---:|---:|---:|---:|:---|
@@ -256,5 +256,21 @@ The inner row is the search score. The other rows are the refit. 2024 was predic
 The 6 h refit champion is epoch 12, stopped at epoch 179, early-stopping wait 80/80, four learning-rate reductions, both rates at 4.8e-7. Train MAE 0.00199191 on 22667 rows. The 24 h champion is epoch 35, stopped at epoch 179, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.00279693 on 16434 rows. Both runs unfroze 24074 parameters. Train MAE is the pooled z-space L1 times the mean target standard deviation. Validation and test MAE are the seasonal increment in price units. The naive is a zero increment. Both horizons beat that naive on both splits. On 2024 the edges are about 1.45 pips at 6 h and 7.82 pips at 24 h, with 1 pip equal to 0.0001.
 
 On the same 1506 rows, the phase-2 6 h champion was 0.00172839. This refit is lower. On the same 3303 rows of 2024, the phase-2 6 h predict was 0.00161767. This predict is 0.00162058. The 24 h rows here are the alone mask. The joint 24 h and 48 h head used 527 and 1188 rows.
-3. Rank the G10 hourly portfolio. Locked in `tools/retsu_phase1/OPTION3_PLAN.md`. The ten pairs that already have a 1 h history are scored on the EURUSD session, before 2023-07-01, with the frozen `stl.close` configuration. A pair other than EURUSD is admitted when its seasonal strength is at least EURUSD's and its noise share is not higher. Feature selection is not this run. 2024 is not read.
+3. Rank the G10 hourly portfolio. Done. Locked in `tools/retsu_phase1/OPTION3_PLAN.md` before the first score. The ten 1 h closes were cut to the EURUSD session and to bars before 2023-07-01. The STL is the frozen `stl.close` configuration, period 48, seasonal 13, robust false, history 384, sixteen train origins. Seasonal strength is `max(0, 1 − var(resid) / var(seasonal + resid))`. Trend strength uses the trend in that same ratio. Noise share is `var(resid) / var(seasonal + trend + resid)`. EURUSD is the reference. Another pair is admitted when its seasonal strength is at least 0.302546 and its noise share is at most 0.079733. H2 2023 and 2024 were not read. No model was trained.
+
+| Asset | Train rows | Seasonal strength | Trend strength | Noise share | Role |
+|---|---:|---:|---:|---:|---|
+| USDCHF | 28043 | 0.338809 | 0.932106 | 0.064729 | admitted |
+| USDJPY | 28047 | 0.315747 | 0.917194 | 0.078464 | admitted |
+| NZDUSD | 28049 | 0.304852 | 0.950750 | 0.047751 | admitted |
+| EURUSD | 28050 | 0.302546 | 0.916356 | 0.079733 | reference |
+| GBPUSD | 28037 | 0.302460 | 0.887808 | 0.105165 | below the bar |
+| GBPJPY | 28044 | 0.287197 | 0.911956 | 0.084248 | below the bar |
+| AUDUSD | 28045 | 0.280427 | 0.932090 | 0.065042 | below the bar |
+| EURGBP | 28048 | 0.266858 | 0.861401 | 0.130055 | below the bar |
+| EURJPY | 28050 | 0.265141 | 0.918525 | 0.077423 | below the bar |
+| USDCAD | 24263 | 0.260559 | 0.908191 | 0.086553 | below the bar |
+
+USDCAD has fewer session rows than the other nine. The three admitted names are the ones that get their own feature selection. That selection has not started.
+
 4. Predict the trend, add it to the predicted seasonal, and compare that sum with the naive of the denoised price, trend plus seasonal. Later. The origin trend plus the forecast seasonal already lost to CLOSE persistence on every 2024 horizon. The 1 h and 2 h seasonal edges are about 0.15 and 0.39 pips, with 1 pip equal to 0.0001, so those two sit near the spread. The existing strategy consumes the seasonal channel.
