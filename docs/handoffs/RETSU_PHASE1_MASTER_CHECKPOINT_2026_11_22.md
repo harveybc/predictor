@@ -217,7 +217,7 @@ Satoshi owns the trading strategy. It already covers ideal predictions, a noise 
 
 ## Next options, 2026-11-25
 
-Option 1 and option 2 are finished. The option 3 ranking is finished, and the horizon-6 selection of USDCHF, USDJPY and NZDUSD is finished. The lock is `tools/retsu_phase1/OPTION3_SELECT_PLAN.md`. EURUSD stays the measured reference. Option 4 is locked in `tools/retsu_phase1/OPTION4_PLAN.md` and is not trained yet. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
+Option 1 and option 2 are finished. The option 3 ranking is finished, and the horizon-6 selection of USDCHF, USDJPY and NZDUSD is finished. The lock is `tools/retsu_phase1/OPTION3_SELECT_PLAN.md`. EURUSD stays the measured reference. Option 4 is finished. The lock is `tools/retsu_phase1/OPTION4_PLAN.md`. The same-segment rule stays: a horizon is admitted on its own mask only when the train pool has at least 1575 rows and H2 2023 has at least 200. A count on the saved causal seasonal, without training and without refitting STL, gives:
 
 | Horizon | Train rows | H2 2023 rows | 2024 rows | Admitted alone |
 |---:|---:|---:|---:|:---|
@@ -293,4 +293,33 @@ The USDCHF refit champion is epoch 1654, stopped at epoch 1734, early-stopping w
 
 The preparatory heads were fit before 2022-07-01 and stopped at epochs 240, 179 and 227. Their champions are epochs 160, 14 and 147. Those weights served the mask. The refit is the model in the table above.
 
-4. Predict the trend, add it to the predicted seasonal, and compare that sum with the naive of the denoised price, trend plus seasonal. Locked in `tools/retsu_phase1/OPTION4_PLAN.md` before any training. Not trained yet. Four EURUSD trend-increment jobs use the columns, horizons and encoder learning rates of the existing seasonal champions: short 1–6 h at 3e-6 on `recipe_c1c386eb49593197`, long 24 h and 48 h at 3e-5 on `recipe_b26b8532fd6e03c3`, 12 h at 3e-6 and 36 h at 3e-5 on `recipe_cb69e8f60044af7f`. The head is linear at 3e-4. Early stopping uses the H2 2023 trend-increment MAE. The sum is scored once after those four champions exist, on H2 2023 and once on 2024. The 2024 seasonal component has to match the stored seasonal holdout within 1e-5. The origin trend plus the forecast seasonal already lost to CLOSE persistence on every 2024 horizon. That result stays as recorded. The 1 h and 2 h seasonal edges are about 0.15 and 0.39 pips, with 1 pip equal to 0.0001, so those two sit near the spread. The existing strategy consumes the seasonal channel. USDCHF, USDJPY and NZDUSD are not retrained here.
+4. Predict the trend, add it to the predicted seasonal, and compare that sum with the naive of the denoised price, trend plus seasonal. Done. Locked in `tools/retsu_phase1/OPTION4_PLAN.md` before the first training step. Four EURUSD trend-increment jobs used the columns, horizons and encoder learning rates of the existing seasonal champions: short 1–6 h at 3e-6 on `recipe_c1c386eb49593197`, long 24 h and 48 h at 3e-5 on `recipe_b26b8532fd6e03c3`, 12 h at 3e-6 and 36 h at 3e-5 on `recipe_cb69e8f60044af7f`. The head stayed linear at 3e-4. Early stopping used the H2 2023 trend-increment MAE. The sum was scored once after those four champions existed, on H2 2023 and once on 2024. The 2024 seasonal component matched the stored seasonal holdout. The log has 20 `SCORE` lines, four `JOB_DONE` lines and one `OPTION4_DONE`. The logged final learning rates are the reduced ones. USDCHF, USDJPY and NZDUSD were not retrained. The strategy was not changed.
+
+The trend row is the increment `trend(t+h) − trend(t)`. Its naive is a zero trend increment. The sum row is the predicted trend increment plus the predicted seasonal increment. Its naive is a zero increment of `trend + seasonal`. Both MAEs are in EURUSD price units. One pip is 0.0001.
+
+| Split | Horizon | Rows | Trend model MAE | Trend naive MAE | Trend minus naive | Sum model MAE | Sum naive MAE | Sum minus naive |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Validation H2 2023 | 1 | 1506 | 0.00012086 | 0.00019238 | −0.00007153 | 0.00070831 | 0.00070563 | +0.00000268 |
+| Validation H2 2023 | 2 | 1506 | 0.00021677 | 0.00036721 | −0.00015044 | 0.00101646 | 0.00101330 | +0.00000316 |
+| Validation H2 2023 | 3 | 1506 | 0.00030587 | 0.00053543 | −0.00022955 | 0.00124329 | 0.00123559 | +0.00000769 |
+| Validation H2 2023 | 4 | 1506 | 0.00039285 | 0.00069787 | −0.00030502 | 0.00143600 | 0.00142973 | +0.00000627 |
+| Validation H2 2023 | 5 | 1506 | 0.00047803 | 0.00085828 | −0.00038025 | 0.00160903 | 0.00160415 | +0.00000487 |
+| Validation H2 2023 | 6 | 1506 | 0.00056272 | 0.00101774 | −0.00045502 | 0.00178138 | 0.00177998 | +0.00000140 |
+| Validation H2 2023 | 12 | 1362 | 0.00105884 | 0.00190259 | −0.00084375 | 0.00270348 | 0.00260934 | +0.00009414 |
+| Validation H2 2023 | 24 | 527 | 0.00206802 | 0.00351572 | −0.00144770 | 0.00370286 | 0.00353777 | +0.00016508 |
+| Validation H2 2023 | 36 | 794 | 0.00322621 | 0.00480497 | −0.00157876 | 0.00453486 | 0.00445262 | +0.00008223 |
+| Validation H2 2023 | 48 | 527 | 0.00419912 | 0.00572407 | −0.00152495 | 0.00484129 | 0.00488834 | −0.00004706 |
+| Test 2024 | 1 | 3303 | 0.00011414 | 0.00016776 | −0.00005362 | 0.00066911 | 0.00066602 | +0.00000310 |
+| Test 2024 | 2 | 3303 | 0.00020782 | 0.00031768 | −0.00010986 | 0.00095393 | 0.00094386 | +0.00001006 |
+| Test 2024 | 3 | 3303 | 0.00029416 | 0.00046507 | −0.00017091 | 0.00116462 | 0.00115218 | +0.00001243 |
+| Test 2024 | 4 | 3303 | 0.00037697 | 0.00060899 | −0.00023202 | 0.00134015 | 0.00132822 | +0.00001193 |
+| Test 2024 | 5 | 3303 | 0.00045336 | 0.00074737 | −0.00029401 | 0.00149614 | 0.00147538 | +0.00002076 |
+| Test 2024 | 6 | 3303 | 0.00052444 | 0.00088330 | −0.00035886 | 0.00162696 | 0.00160449 | +0.00002248 |
+| Test 2024 | 12 | 3009 | 0.00088672 | 0.00164400 | −0.00075728 | 0.00234704 | 0.00228517 | +0.00006187 |
+| Test 2024 | 24 | 1188 | 0.00189474 | 0.00271213 | −0.00081739 | 0.00360514 | 0.00354039 | +0.00006475 |
+| Test 2024 | 36 | 1791 | 0.00306477 | 0.00415974 | −0.00109497 | 0.00426297 | 0.00412951 | +0.00013347 |
+| Test 2024 | 48 | 1188 | 0.00451175 | 0.00515190 | −0.00064015 | 0.00474278 | 0.00472483 | +0.00001795 |
+
+The trend increment beats its zero-increment naive on every horizon of both splits. The sum beats the denoised naive only at 48 h on H2 2023, by 0.00004706 on 527 rows. On 2024 the sum is above that naive on every horizon. The gaps are about 0.03, 0.10, 0.12, 0.12, 0.21, 0.22, 0.62, 0.65, 1.33 and 0.18 pips at 1 h, 2 h, 3 h, 4 h, 5 h, 6 h, 12 h, 24 h, 36 h and 48 h. The origin trend plus the forecast seasonal already lost to CLOSE persistence on every 2024 horizon. That result stays as recorded. The 1 h and 2 h seasonal edges are about 0.15 and 0.39 pips, so those two sit near the spread. The existing strategy consumes the seasonal channel. `Prediction_h_*` and `Prediction_d_*` stay unwritten.
+
+The short trend champion is epoch 259, stopped at epoch 339, early-stopping wait 80/80, four learning-rate reductions, both rates at 4.8e-7. Train MAE 0.00039473 on 22667 rows. It unfroze 48642 parameters. The long champion is epoch 17, stopped at epoch 179, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.00346285 on 8122 rows and 52850 unfrozen parameters. The 12 h champion is epoch 375, stopped at epoch 455, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.00105201 on 20611 rows and 76154 unfrozen parameters. The 36 h champion is epoch 36, stopped at epoch 179, wait 80/80, four reductions, both rates at 4.8e-7. Train MAE 0.00331885 on 12270 rows and 76154 unfrozen parameters. Train MAE is the pooled z-space L1 times the mean target standard deviation. The recorded reduce-on-plateau waits at the stop are 0, 80, 0 and 63. Patience is 20.
