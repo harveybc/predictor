@@ -10,9 +10,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, "/var/tmp/retsu-phase1")
-import export_dataset as exp  # noqa: E402
-
 
 def load_plan(path: Path) -> dict:
     text = path.read_text()
@@ -112,9 +109,13 @@ def mae(x: np.ndarray, y: np.ndarray, beta: np.ndarray) -> float:
 
 
 def main() -> None:
+    global exp
     if len(sys.argv) != 3 or sys.argv[1] != "--plan":
         raise SystemExit("PLAN_ARG")
-    plan = load_plan(Path(sys.argv[2]))
+    # export_dataset changes the working directory on import.
+    plan = load_plan(Path(sys.argv[2]).resolve())
+    sys.path.insert(0, "/var/tmp/retsu-phase1")
+    import export_dataset as exp
     out = refuse_finished(plan)
     done = out / "probe.json"
     if done.exists():
