@@ -332,3 +332,20 @@ The short trend champion is epoch 259, stopped at epoch 339, early-stopping wait
 | Test 2024 | 1 | 3303 | 0.00067750 | 0.00069289 | −0.00001539 | 0.00067746 | +0.00000004 |
 
 The H2 difference against the joint champion is −5.7e-8. The 2024 difference is +4.6e-8. Both are far inside 0.00001. The operative 1 h forecast stays the joint short champion. Horizons 3–6, a new topology, and the other pairs stay unopened.
+
+6. One forward of the existing short champion on the H2 2023 rows, by clock hour. No training and no 2024. The champion is `lr3e-06_full_encoder_linear`. The target is the seasonal increment. The naive is a zero increment. The forward reproduced the stored H2 MAEs on the same 1506 rows. One pip is 0.0001.
+
+| Split | Horizon | Rows | Model MAE | Naive MAE | Model minus naive | Win rate |
+|---|---:|---:|---:|---:|---:|---:|
+| Validation H2 2023 | 1 | 1506 | 0.00071702 | 0.00073220 | −0.00001518 | 0.5398 |
+| Validation H2 2023 | 2 | 1506 | 0.00101893 | 0.00105915 | −0.00004022 | 0.5445 |
+| Validation H2 2023 | 3 | 1506 | 0.00124004 | 0.00131514 | −0.00007509 | 0.5671 |
+| Validation H2 2023 | 4 | 1506 | 0.00141696 | 0.00154497 | −0.00012800 | 0.5843 |
+| Validation H2 2023 | 5 | 1506 | 0.00157423 | 0.00174869 | −0.00017447 | 0.5777 |
+| Validation H2 2023 | 6 | 1506 | 0.00172839 | 0.00194733 | −0.00021894 | 0.5717 |
+
+At 1 h the model MAE by hour runs from 0.00027186 at hour 03, 49 rows, to 0.00162759 at hour 13, 68 rows. The model stays next to the naive at both hours, so that span is the size of the seasonal move. The 1 h model loses to the naive at hours 01, 03, 06, 07, 08, 09, 16 and 18. Replacing the model with the naive on the losing hours of this same cut lowers the 1506-row MAE by 0.00000434 at 1 h, 0.00000580 at 2 h and 0.00000460 at 3 h. From 4 h through 6 h every hour already beats the naive, so the replacement adds nothing. The hours were chosen on the early-stopping cut, and the bound is optimistic. It sits inside 0.00001. An hour model, a calendar retrain and an hour-gated naive stay unopened.
+
+The weekday edges at 1 h, with Monday as 0, are +0.00000403 on Tuesday (340 rows), +0.00001493 on Wednesday (542), +0.00002294 on Thursday (552) and +0.00001035 on Friday (72). Friday's naive MAE is 0.00040682. The weekday is not a training target.
+
+The parent manifest has 9 `cal` columns and 6 `cdl` columns. The sealed 118 dropped both. Learned and sota columns are absent from the 164. The stored CNN and LSTM embeddings were scaled and fit on every timestamp before 2024-01-01, and their training windows are spread across that span, so the inner cut sits inside the fit. The HMM was fit on a stride of the full series, including 2024. The pair-spread hedge beta was fit on every timestamp before 2024-01-01. Those inputs stay out. The intrabar family is the 5-minute path of an hour that has already closed. That probe is locked in `tools/retsu_phase1/INTRABAR_PROBE_PLAN.md` before its score.
