@@ -100,7 +100,7 @@ def main() -> None:
         print("ALREADY_SCORED", flush=True)
         print("HOUR_MEDIAN_DONE", flush=True)
         return
-    sys.path.insert(0, "/var/tmp/retsu-phase1")
+    sys.path.insert(0, str(out))
     import train_phase2_step3 as step3
     import train_phase2_step4 as step4
 
