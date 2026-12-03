@@ -405,3 +405,5 @@ The probe finished. The lock is commit `803b00d6`. The join matched: fit lag 206
 | Inner train [2023-01-01, 2023-07-01) | 1 | 20636 | 1707 | 1681 | 26 | -0.02253940 | 0.00089467 | 0.00089400 | 0.00092300 | +0.00000067 | -0.00002833 |
 
 The edge versus the champion is exact -6.718e-7. That is inside 0.00001 and on the worse side of the uncorrected forecast. The edge versus the zero-increment naive is +0.00002833, which is the champion's existing edge reduced by that 6.718e-7. One pip is 0.0001. `passed` is false. The reason is `NO_MARGIN`. The log line is `PROBE_STOP`. A fitted scale of the lagged residual does not lower the 1 h MAE. This miss does not train an error model and does not open horizon 2. The operative forecast stays `lr3e-06_full_encoder_linear`.
+
+The 2026-12-03 checkpoint is `docs/handoffs/RETSU_PHASE1_MASTER_CHECKPOINT_2026_12_03.md`. The tables above stay as measured.
